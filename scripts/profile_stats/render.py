@@ -53,7 +53,7 @@ PORTUGUESE = Language(
         "engenheiro de software",
         "engenheiro de dados",
         "engenheiro de IA",
-        "forward deployed engineer",
+        "engenheiro de soluções",
     ),
     about=(
         "Transformo dados de negócio bagunçados em software que roda em produção",
