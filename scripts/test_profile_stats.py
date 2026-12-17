@@ -15,7 +15,7 @@ from xml.etree import ElementTree
 from profile_stats.github import GitHubClient
 from profile_stats.git_history import GitHistoryAnalyzer, count_added_lines
 from profile_stats.models import ProfileStats, Repository, calculate_age
-from profile_stats.render import render_profile
+from profile_stats.render import ENGLISH, PORTUGUESE, render_profile
 from profile_stats.service import ProfileStatsService
 from profile_stats.settings import Settings
 
@@ -179,6 +179,22 @@ class ProfileStatsTests(unittest.TestCase):
             5,
         )
         self.assertEqual(len(root.findall(".//svg:animate", namespace)), 2)
+
+    def test_renderer_translates_the_card_into_portuguese(self) -> None:
+        stats = ProfileStats(26, 2, 12, 7, 70156)
+        english = ElementTree.fromstring(render_profile(stats, "joao", ENGLISH))
+        portuguese = ElementTree.fromstring(render_profile(stats, "joao", PORTUGUESE))
+        english_text = [node.text for node in english.iter() if node.text]
+        portuguese_text = [node.text for node in portuguese.iter() if node.text]
+
+        self.assertIn("LINES ADDED", english_text)
+        self.assertIn("70,156", english_text)
+        self.assertIn("LINHAS ADICIONADAS", portuguese_text)
+        self.assertIn("70.156", portuguese_text)
+        self.assertIn("&gt; engenheiro de dados", render_profile(stats, "joao", PORTUGUESE))
+        self.assertEqual(portuguese.attrib["{http://www.w3.org/XML/1998/namespace}lang"], "pt-BR")
+        # Same layout: only the words change.
+        self.assertEqual(len(list(english.iter())), len(list(portuguese.iter())))
 
 
 if __name__ == "__main__":
