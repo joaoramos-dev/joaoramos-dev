@@ -2,7 +2,7 @@ name: Update profile stats
 
 on:
   schedule:
-    - cron: "23 */6 * * *"   # every six hours; GitHub may start it late
+    - cron: "23 * * * *"   # every hour; GitHub often starts scheduled runs late or skips some
   workflow_dispatch:
 
 permissions:
