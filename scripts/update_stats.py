@@ -10,11 +10,16 @@ from typing import Sequence
 from profile_stats.git_history import GitHistoryAnalyzer
 from profile_stats.github import GitHubClient
 from profile_stats.models import ProfileStats
-from profile_stats.render import render_profile
+from profile_stats.render import ENGLISH, PORTUGUESE, render_profile
 from profile_stats.service import ProfileStatsService
 from profile_stats.settings import Settings
 
-PROFILE_FILE = Path(__file__).resolve().parents[1] / "assets" / "profile.svg"
+ASSETS = Path(__file__).resolve().parents[1] / "assets"
+# README.md shows the English card and README.pt-BR.md the Portuguese one.
+PROFILE_FILES = (
+    (ASSETS / "profile.svg", ENGLISH),
+    (ASSETS / "profile.pt-BR.svg", PORTUGUESE),
+)
 
 
 def main(argv: Sequence[str] | None = None) -> None:
@@ -34,9 +39,10 @@ def main(argv: Sequence[str] | None = None) -> None:
         history = GitHistoryAnalyzer(settings.token, settings.identities)
         stats = ProfileStatsService(github, history).collect(settings.birth_date)
 
-    PROFILE_FILE.write_text(render_profile(stats, settings.user), encoding="utf-8")
+    for path, language in PROFILE_FILES:
+        path.write_text(render_profile(stats, settings.user, language), encoding="utf-8")
     if args.placeholder:
-        print(f"Profile SVG written to {PROFILE_FILE}")
+        print("Profile SVGs written to " + ", ".join(str(path) for path, _ in PROFILE_FILES))
     else:
         print(json.dumps(asdict(stats), indent=2))
 

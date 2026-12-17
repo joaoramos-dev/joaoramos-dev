@@ -1,6 +1,7 @@
 """Render the profile statistics as a self-contained CRT-style SVG."""
 
 import html
+from dataclasses import dataclass
 
 from profile_stats.models import ProfileStats
 
@@ -15,6 +16,56 @@ METRIC_ICONS = (
     '<path d="m8 1.5 1.9 4 4.4.6-3.2 3.1.8 4.4L8 11.5l-3.9 2.1.8-4.4-3.2-3.1 4.4-.6z" '
     'fill="#65D995"/>',
     '<path d="M3 4h10M3 8h6M3 12h10"/>',
+)
+
+
+@dataclass(frozen=True)
+class Language:
+    code: str
+    roles: tuple[str, ...]
+    about: tuple[str, str, str]
+    metric_labels: tuple[str, str, str, str, str]
+    thousands_separator: str
+    loading: str
+    title: str
+    description: str
+
+
+ENGLISH = Language(
+    code="en",
+    roles=("software engineer", "data engineer", "AI engineer", "forward deployed engineer"),
+    about=(
+        "I turn messy business data into software that runs in production,",
+        "and I add AI only where it saves your team real work.",
+        "If a manual process eats your team's week, let's talk.",
+    ),
+    metric_labels=("AGE", "REPOSITORIES", "COMMITS", "STARS", "LINES ADDED"),
+    thousands_separator=",",
+    loading="loading",
+    title="João Pedro da Cunha Ramos — software, data and AI engineer",
+    description="A CRT-style terminal showing João’s introduction, live GitHub statistics, "
+    "and links to GitHub and LinkedIn.",
+)
+
+PORTUGUESE = Language(
+    code="pt-BR",
+    roles=(
+        "engenheiro de software",
+        "engenheiro de dados",
+        "engenheiro de IA",
+        "engenheiro de soluções",
+    ),
+    about=(
+        "Transformo dados de negócio bagunçados em software que roda em produção",
+        "e uso IA só onde ela poupa trabalho de verdade para o seu time.",
+        "Se um processo manual consome a semana da sua equipe, vamos conversar.",
+    ),
+    metric_labels=("IDADE", "REPOSITÓRIOS", "COMMITS", "ESTRELAS", "LINHAS ADICIONADAS"),
+    thousands_separator=".",
+    loading="carregando",
+    title="João Pedro da Cunha Ramos — engenheiro de software, dados e IA",
+    description="Um terminal no estilo CRT com a apresentação de João, estatísticas do GitHub "
+    "em tempo real e links para o GitHub e o LinkedIn.",
 )
 
 
@@ -41,7 +92,15 @@ def _render_definitions() -> list[str]:
     ]
 
 
-def _render_introduction(user: str) -> list[str]:
+def _render_introduction(user: str, language: Language) -> list[str]:
+    roles = [
+        f'<text x="48" y="{y}" font-size="16" fill="#9CC9A7">&gt; {html.escape(role)}</text>'
+        for y, role in zip((160, 184, 208, 232), language.roles)
+    ]
+    about = [
+        f'<text x="48" y="{y}" font-size="14" fill="#9CC9A7">{html.escape(line)}</text>'
+        for y, line in zip((300, 322, 344), language.about)
+    ]
     return [
         '<text x="48" y="56" font-size="15" fill="#E6A65C">'
         'joaoramos@dev:~$ <tspan fill="#65D995">whoami</tspan></text>',
@@ -49,39 +108,27 @@ def _render_introduction(user: str) -> list[str]:
         'João Pedro da Cunha Ramos</text>',
         '<text x="48" y="132" font-size="15" fill="#E6A65C">'
         'joaoramos@dev:~$ <tspan fill="#65D995">roles</tspan></text>',
-        '<text x="48" y="160" font-size="16" fill="#9CC9A7">&gt; software engineer</text>',
-        '<text x="48" y="184" font-size="16" fill="#9CC9A7">&gt; data engineer</text>',
-        '<text x="48" y="208" font-size="16" fill="#9CC9A7">&gt; AI engineer</text>',
-        '<text x="48" y="248" font-size="15" fill="#E6A65C">'
+        *roles,
+        '<text x="48" y="272" font-size="15" fill="#E6A65C">'
         'joaoramos@dev:~$ <tspan fill="#65D995">whatido</tspan></text>',
-        '<text x="48" y="276" font-size="14" fill="#9CC9A7">'
-        'I transform disorganized business data into software capable of running</text>',
-        '<text x="48" y="298" font-size="14" fill="#9CC9A7">'
-        'in a production environment, and I apply AI where it truly saves effort.</text>',
-        '<text x="48" y="320" font-size="14" fill="#9CC9A7">'
-        'Worlds are born from ideas, and quality of life is born from technology.</text>',
+        *about,
         '<text x="48" y="404" font-size="15" fill="#E6A65C">'
         f'joaoramos@dev:~$ <tspan fill="#65D995">stats --user {html.escape(user)}</tspan></text>',
         '<line x1="48" y1="420" x2="832" y2="420" stroke="#9CC9A7" stroke-opacity="0.2"/>',
     ]
 
 
-def _render_metrics(stats: ProfileStats) -> list[str]:
-    metrics = (
-        ("AGE", stats.age),
-        ("REPOSITORIES", stats.repositories),
-        ("COMMITS", stats.commits),
-        ("STARS", stats.stars),
-        ("LINES ADDED", stats.lines_added),
-    )
+def _render_metrics(stats: ProfileStats, language: Language) -> list[str]:
+    values = (stats.age, stats.repositories, stats.commits, stats.stars, stats.lines_added)
+    metrics = zip(language.metric_labels, values)
     output: list[str] = []
     for index, (label, value) in enumerate(metrics):
         x = 48 + index * 156
-        shown = "-" if value is None else f"{value:,}"
+        shown = "-" if value is None else f"{value:,}".replace(",", language.thousands_separator)
         value_color = "#65D995" if index == 0 else "#E8F1EA"
         output.extend([
             f'<text x="{x}" y="454" font-size="11" letter-spacing="1.5" '
-            f'fill="#9CC9A7">{label}</text>',
+            f'fill="#9CC9A7">{html.escape(label)}</text>',
             f'<rect x="{x}" y="476" width="20" height="20" rx="5" '
             'fill="#0C1F18" stroke="#1B3328"/>',
             f'<g transform="translate({x + 2} 478)" fill="none" stroke="#65D995" '
@@ -92,10 +139,10 @@ def _render_metrics(stats: ProfileStats) -> list[str]:
     return output
 
 
-def _render_footer() -> list[str]:
+def _render_footer(language: Language) -> list[str]:
     return [
         '<text x="48" y="552" font-size="15" fill="#E6A65C">'
-        'joaoramos@dev:~$ <tspan fill="#65D995">links</tspan></text>',
+        'joaoramos@dev:~$ <tspan fill="#65D995">contact</tspan></text>',
         '<a href="https://github.com/joaoramos-dev" xlink:href="https://github.com/joaoramos-dev">'
         '<text x="48" y="584" font-size="14" fill="#65D995">github.com/joaoramos-dev</text></a>',
         '<a href="https://linkedin.com/in/joaoramos-dev" '
@@ -103,7 +150,7 @@ def _render_footer() -> list[str]:
         '<text x="320" y="584" font-size="14" fill="#65D995">linkedin.com/in/joaoramos-dev</text></a>',
         '<text x="48" y="624" font-size="15" fill="#E6A65C">'
         'joaoramos@dev:~$ <tspan fill="#65D995">update</tspan></text>',
-        '<text x="48" y="656" font-size="15" fill="#9CC9A7">loading'
+        f'<text x="48" y="656" font-size="15" fill="#9CC9A7">{html.escape(language.loading)}'
         '<tspan>.</tspan>'
         '<tspan opacity="0"><animate attributeName="opacity" values="0;1;1;0" '
         'keyTimes="0;0.333;0.667;1" calcMode="discrete" dur="1.8s" '
@@ -114,22 +161,21 @@ def _render_footer() -> list[str]:
     ]
 
 
-def render_profile(stats: ProfileStats, user: str) -> str:
+def render_profile(stats: ProfileStats, user: str, language: Language = ENGLISH) -> str:
     output = [
         f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
         f'width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 {WIDTH} {HEIGHT}" role="img" '
-        'aria-labelledby="title description">',
-        "<title id=\"title\">João Pedro da Cunha Ramos — software, data and AI engineer</title>",
-        '<desc id="description">A CRT-style terminal showing João’s introduction, live GitHub statistics, '
-        'and links to GitHub and LinkedIn.</desc>',
+        f'aria-labelledby="title description" xml:lang="{language.code}">',
+        f'<title id="title">{html.escape(language.title)}</title>',
+        f'<desc id="description">{html.escape(language.description)}</desc>',
         *_render_definitions(),
         f'<rect width="{WIDTH}" height="{HEIGHT}" fill="#020403"/>',
         f'<rect x="12" y="12" width="{WIDTH - 24}" height="{HEIGHT - 24}" rx="18" '
         'fill="url(#screen)" stroke="#1B3328" stroke-width="2"/>',
         f'<g font-family="{MONOSPACE}" filter="url(#glow)">',
-        *_render_introduction(user),
-        *_render_metrics(stats),
-        *_render_footer(),
+        *_render_introduction(user, language),
+        *_render_metrics(stats, language),
+        *_render_footer(language),
         "</g>",
         f'<rect x="12" y="12" width="{WIDTH - 24}" height="{HEIGHT - 24}" rx="18" '
         'fill="url(#scan)" pointer-events="none"/>',
