@@ -16,10 +16,11 @@
 <text x="48" y="160" font-size="16" fill="#9CC9A7">&gt; engenheiro de software</text>
 <text x="48" y="184" font-size="16" fill="#9CC9A7">&gt; engenheiro de dados</text>
 <text x="48" y="208" font-size="16" fill="#9CC9A7">&gt; engenheiro de IA</text>
-<text x="48" y="248" font-size="15" fill="#E6A65C">joaoramos@dev:~$ <tspan fill="#65D995">whatido</tspan></text>
-<text x="48" y="276" font-size="14" fill="#9CC9A7">Transformo dados de negócio desorganizados em software capaz de rodar</text>
-<text x="48" y="298" font-size="14" fill="#9CC9A7">em ambiente de produção, e aplico IA onde ela realmente poupa esforço.</text>
-<text x="48" y="320" font-size="14" fill="#9CC9A7">Mundos nascem de ideias, e qualidade de vida nasce da tecnologia.</text>
+<text x="48" y="232" font-size="16" fill="#9CC9A7">&gt; forward deployed engineer</text>
+<text x="48" y="272" font-size="15" fill="#E6A65C">joaoramos@dev:~$ <tspan fill="#65D995">whatido</tspan></text>
+<text x="48" y="300" font-size="14" fill="#9CC9A7">Transformo dados de negócio bagunçados em software que roda em produção</text>
+<text x="48" y="322" font-size="14" fill="#9CC9A7">e uso IA só onde ela poupa trabalho de verdade para o seu time.</text>
+<text x="48" y="344" font-size="14" fill="#9CC9A7">Se um processo manual consome a semana da sua equipe, vamos conversar.</text>
 <text x="48" y="404" font-size="15" fill="#E6A65C">joaoramos@dev:~$ <tspan fill="#65D995">stats --user joaoramos-dev</tspan></text>
 <line x1="48" y1="420" x2="832" y2="420" stroke="#9CC9A7" stroke-opacity="0.2"/>
 <text x="48" y="454" font-size="11" letter-spacing="1.5" fill="#9CC9A7">IDADE</text>
@@ -42,7 +43,7 @@
 <rect x="672" y="476" width="20" height="20" rx="5" fill="#0C1F18" stroke="#1B3328"/>
 <g transform="translate(674 478)" fill="none" stroke="#65D995" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h10M3 8h6M3 12h10"/></g>
 <text x="699" y="494" font-size="28" fill="#E8F1EA">70.156</text>
-<text x="48" y="552" font-size="15" fill="#E6A65C">joaoramos@dev:~$ <tspan fill="#65D995">links</tspan></text>
+<text x="48" y="552" font-size="15" fill="#E6A65C">joaoramos@dev:~$ <tspan fill="#65D995">contact</tspan></text>
 <a href="https://github.com/joaoramos-dev" xlink:href="https://github.com/joaoramos-dev"><text x="48" y="584" font-size="14" fill="#65D995">github.com/joaoramos-dev</text></a>
 <a href="https://linkedin.com/in/joaoramos-dev" xlink:href="https://linkedin.com/in/joaoramos-dev"><text x="320" y="584" font-size="14" fill="#65D995">linkedin.com/in/joaoramos-dev</text></a>
 <text x="48" y="624" font-size="15" fill="#E6A65C">joaoramos@dev:~$ <tspan fill="#65D995">update</tspan></text>

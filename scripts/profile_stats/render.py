@@ -22,7 +22,7 @@ METRIC_ICONS = (
 @dataclass(frozen=True)
 class Language:
     code: str
-    roles: tuple[str, str, str]
+    roles: tuple[str, ...]
     about: tuple[str, str, str]
     metric_labels: tuple[str, str, str, str, str]
     thousands_separator: str
@@ -33,11 +33,11 @@ class Language:
 
 ENGLISH = Language(
     code="en",
-    roles=("software engineer", "data engineer", "AI engineer"),
+    roles=("software engineer", "data engineer", "AI engineer", "forward deployed engineer"),
     about=(
-        "I transform disorganized business data into software capable of running",
-        "in a production environment, and I apply AI where it truly saves effort.",
-        "Worlds are born from ideas, and quality of life is born from technology.",
+        "I turn messy business data into software that runs in production,",
+        "and I add AI only where it saves your team real work.",
+        "If a manual process eats your team's week, let's talk.",
     ),
     metric_labels=("AGE", "REPOSITORIES", "COMMITS", "STARS", "LINES ADDED"),
     thousands_separator=",",
@@ -49,11 +49,16 @@ ENGLISH = Language(
 
 PORTUGUESE = Language(
     code="pt-BR",
-    roles=("engenheiro de software", "engenheiro de dados", "engenheiro de IA"),
+    roles=(
+        "engenheiro de software",
+        "engenheiro de dados",
+        "engenheiro de IA",
+        "forward deployed engineer",
+    ),
     about=(
-        "Transformo dados de negócio desorganizados em software capaz de rodar",
-        "em ambiente de produção, e aplico IA onde ela realmente poupa esforço.",
-        "Mundos nascem de ideias, e qualidade de vida nasce da tecnologia.",
+        "Transformo dados de negócio bagunçados em software que roda em produção",
+        "e uso IA só onde ela poupa trabalho de verdade para o seu time.",
+        "Se um processo manual consome a semana da sua equipe, vamos conversar.",
     ),
     metric_labels=("IDADE", "REPOSITÓRIOS", "COMMITS", "ESTRELAS", "LINHAS ADICIONADAS"),
     thousands_separator=".",
@@ -90,11 +95,11 @@ def _render_definitions() -> list[str]:
 def _render_introduction(user: str, language: Language) -> list[str]:
     roles = [
         f'<text x="48" y="{y}" font-size="16" fill="#9CC9A7">&gt; {html.escape(role)}</text>'
-        for y, role in zip((160, 184, 208), language.roles)
+        for y, role in zip((160, 184, 208, 232), language.roles)
     ]
     about = [
         f'<text x="48" y="{y}" font-size="14" fill="#9CC9A7">{html.escape(line)}</text>'
-        for y, line in zip((276, 298, 320), language.about)
+        for y, line in zip((300, 322, 344), language.about)
     ]
     return [
         '<text x="48" y="56" font-size="15" fill="#E6A65C">'
@@ -104,7 +109,7 @@ def _render_introduction(user: str, language: Language) -> list[str]:
         '<text x="48" y="132" font-size="15" fill="#E6A65C">'
         'joaoramos@dev:~$ <tspan fill="#65D995">roles</tspan></text>',
         *roles,
-        '<text x="48" y="248" font-size="15" fill="#E6A65C">'
+        '<text x="48" y="272" font-size="15" fill="#E6A65C">'
         'joaoramos@dev:~$ <tspan fill="#65D995">whatido</tspan></text>',
         *about,
         '<text x="48" y="404" font-size="15" fill="#E6A65C">'
@@ -137,7 +142,7 @@ def _render_metrics(stats: ProfileStats, language: Language) -> list[str]:
 def _render_footer(language: Language) -> list[str]:
     return [
         '<text x="48" y="552" font-size="15" fill="#E6A65C">'
-        'joaoramos@dev:~$ <tspan fill="#65D995">links</tspan></text>',
+        'joaoramos@dev:~$ <tspan fill="#65D995">contact</tspan></text>',
         '<a href="https://github.com/joaoramos-dev" xlink:href="https://github.com/joaoramos-dev">'
         '<text x="48" y="584" font-size="14" fill="#65D995">github.com/joaoramos-dev</text></a>',
         '<a href="https://linkedin.com/in/joaoramos-dev" '
