@@ -2,7 +2,7 @@ name: Update profile stats
 
 on:
   schedule:
-    - cron: "0 6 * * *"   # every day at 06:00 UTC
+    - cron: "23 */6 * * *"   # every six hours; GitHub may start it late
   workflow_dispatch:
 
 permissions:
@@ -31,6 +31,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.PROFILE_TOKEN }}
           GH_USER: joaoramos-dev
+          GH_NAMES: João Pedro da Cunha Ramos   # commits made with any other email
           GH_EMAILS: ${{ secrets.GH_EMAILS }}
           BIRTH_DATE: ${{ secrets.BIRTH_DATE }}
         run: python scripts/update_stats.py
