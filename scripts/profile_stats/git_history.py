@@ -31,13 +31,13 @@ class GitHistoryAnalyzer:
         self._identities = tuple(identity for identity in identities if identity)
         if not self._identities:
             raise ValueError("At least one commit author identity is required")
-        author_pattern = "|".join(re.escape(identity) for identity in self._identities)
+        # Merges count as commits, like on GitHub. --numstat prints nothing for them, so their
+        # lines are not counted twice.
         self._log_options = (
             "log",
             "--all",
-            "--no-merges",
-            "-E",
-            f"--author=({author_pattern})",
+            "--fixed-strings",
+            *(f"--author={identity}" for identity in self._identities),
         )
 
     def analyze(self, repositories: Sequence[Repository]) -> tuple[int, int]:

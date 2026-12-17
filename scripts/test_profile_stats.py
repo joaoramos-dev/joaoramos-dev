@@ -1,14 +1,19 @@
 """Tests for profile statistics collection and rendering."""
 
 import json
+import os
+import subprocess
+import tempfile
 import unittest
 from datetime import date
+from pathlib import Path
 from typing import Any
+from unittest import mock
 from urllib.request import Request
 from xml.etree import ElementTree
 
 from profile_stats.github import GitHubClient
-from profile_stats.git_history import count_added_lines
+from profile_stats.git_history import GitHistoryAnalyzer, count_added_lines
 from profile_stats.models import ProfileStats, Repository, calculate_age
 from profile_stats.render import render_profile
 from profile_stats.service import ProfileStatsService
@@ -89,12 +94,13 @@ class ProfileStatsTests(unittest.TestCase):
         settings = Settings.from_environment({
             "GH_USER": " joao ",
             "GH_TOKEN": " token ",
+            "GH_NAMES": " João Silva ",
             "GH_EMAILS": " one@example.com, ,two@example.com ",
             "BIRTH_DATE": "2000-07-10",
         })
         self.assertEqual(settings.user, "joao")
         self.assertEqual(settings.token, "token")
-        self.assertEqual(settings.identities, ("joao", "one@example.com", "two@example.com"))
+        self.assertEqual(settings.identities, ("joao", "João Silva", "one@example.com", "two@example.com"))
         self.assertEqual(settings.birth_date, date(2000, 7, 10))
 
     def test_counts_only_numeric_non_generated_additions(self) -> None:
@@ -105,6 +111,40 @@ class ProfileStatsTests(unittest.TestCase):
             "3\t0\tCargo.lock\n"
         )
         self.assertEqual(count_added_lines(numstat), 4)
+
+    def test_counts_commits_by_any_identity_and_merges(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "joao" / "one.git"
+            source.mkdir(parents=True)
+
+            def git(*arguments: str, author: str = "João Silva <home@example.com>") -> None:
+                name, email = author.rstrip(">").split(" <")
+                identity = ["-c", f"user.name={name}", "-c", f"user.email={email}", "-c", "commit.gpgsign=false"]
+                subprocess.run(["git", "-C", str(source), *identity, *arguments], check=True, capture_output=True)
+
+            def commit(file: str, author: str) -> None:
+                (source / file).write_text("one\ntwo\n", encoding="utf-8")
+                git("add", file)
+                git("commit", "-m", file, author=author)
+
+            git("init", "-b", "main")
+            commit("by_login.py", "Someone <1+joao@users.noreply.github.com>")
+            git("switch", "-c", "feature")
+            commit("by_name.py", "João Silva <home@example.com>")
+            git("switch", "main")
+            commit("by_bot.py", "bot <bot@example.com>")
+            git("merge", "--no-ff", "-m", "merge", "feature")
+
+            # Clones of https://github.com/ read the local folder instead.
+            redirect = {
+                "GIT_CONFIG_COUNT": "1",
+                "GIT_CONFIG_KEY_0": f"url.{Path(directory).as_uri()}/.insteadOf",
+                "GIT_CONFIG_VALUE_0": "https://github.com/",
+            }
+            with mock.patch.dict(os.environ, redirect):
+                result = GitHistoryAnalyzer(None, ("joao", "João Silva")).analyze([Repository("one", "joao/one", 0)])
+
+        self.assertEqual(result, (3, 4))
 
     def test_service_aggregates_repository_and_history_stats(self) -> None:
         class FakeGitHub:
