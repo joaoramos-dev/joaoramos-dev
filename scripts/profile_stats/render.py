@@ -47,27 +47,6 @@ ENGLISH = Language(
     "and links to GitHub and LinkedIn.",
 )
 
-PORTUGUESE = Language(
-    code="pt-BR",
-    roles=(
-        "engenheiro de software",
-        "engenheiro de dados",
-        "engenheiro de IA",
-        "engenheiro de soluções",
-    ),
-    about=(
-        "Transformo dados de negócio bagunçados em software que roda em produção",
-        "e uso IA só onde ela poupa trabalho de verdade para o seu time.",
-        "Se um processo manual consome a semana da sua equipe, vamos conversar.",
-    ),
-    metric_labels=("IDADE", "REPOSITÓRIOS", "COMMITS", "ESTRELAS", "LINHAS ADICIONADAS"),
-    thousands_separator=".",
-    loading="carregando",
-    title="João Pedro da Cunha Ramos — engenheiro de software, dados e IA",
-    description="Um terminal no estilo CRT com a apresentação de João, estatísticas do GitHub "
-    "em tempo real e links para o GitHub e o LinkedIn.",
-)
-
 
 def _render_definitions() -> list[str]:
     return [
