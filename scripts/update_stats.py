@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the profile SVG with live GitHub statistics."""
+"""Write the live GitHub statistics: the lab report of the README and the data card."""
 
 import argparse
 import json
@@ -10,16 +10,16 @@ from typing import Sequence
 from profile_stats.git_history import GitHistoryAnalyzer
 from profile_stats.github import GitHubClient
 from profile_stats.models import ProfileStats
-from profile_stats.render import ENGLISH, PORTUGUESE, render_profile
+from profile_stats.dossier import LANGUAGES, lab_report
+from profile_stats.render import render_profile
 from profile_stats.service import ProfileStatsService
 from profile_stats.settings import Settings
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
-# README.md shows the English card and README.pt-BR.md the Portuguese one.
-PROFILE_FILES = (
-    (ASSETS / "profile.svg", ENGLISH),
-    (ASSETS / "profile.pt-BR.svg", PORTUGUESE),
-)
+# The portfolio (joaoramos-dev/Portfolio) reads its numbers from this card, so its English
+# labels must stay as they are. The READMEs show the lab reports.
+DATA_CARD = ASSETS / "profile.svg"
+LAB_REPORTS = {lang: ASSETS / "dossier" / lang / "lab-report.svg" for lang in LANGUAGES}
 
 
 def main(argv: Sequence[str] | None = None) -> None:
@@ -27,7 +27,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument(
         "--placeholder",
         action="store_true",
-        help="render the profile with placeholder statistics without using the GitHub API",
+        help="render the SVGs with placeholder statistics without using the GitHub API",
     )
     args = parser.parse_args(argv)
     settings = Settings.from_environment()
@@ -39,10 +39,13 @@ def main(argv: Sequence[str] | None = None) -> None:
         history = GitHistoryAnalyzer(settings.token, settings.identities)
         stats = ProfileStatsService(github, history).collect(settings.birth_date)
 
-    for path, language in PROFILE_FILES:
-        path.write_text(render_profile(stats, settings.user, language), encoding="utf-8")
+    DATA_CARD.write_text(render_profile(stats, settings.user), encoding="utf-8")
+    for lang, path in LAB_REPORTS.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(lab_report(stats, settings.user, lang), encoding="utf-8")
     if args.placeholder:
-        print("Profile SVGs written to " + ", ".join(str(path) for path, _ in PROFILE_FILES))
+        written = [DATA_CARD, *LAB_REPORTS.values()]
+        print("Profile SVGs written to " + ", ".join(str(path) for path in written))
     else:
         print(json.dumps(asdict(stats), indent=2))
 

@@ -23,11 +23,15 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
 
       - name: Run unit tests
         run: python -m unittest discover -s scripts -p "test_*.py"
 
-      - name: Fetch stats and render profile SVG
+      - name: Fetch stats and render the stats SVGs
         env:
           GH_TOKEN: ${{ secrets.PROFILE_TOKEN }}
           GH_USER: joaoramos-dev
@@ -40,7 +44,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/profile.svg assets/profile.pt-BR.svg
+          git add assets/profile.svg assets/dossier/en/lab-report.svg assets/dossier/pt-BR/lab-report.svg
           if git diff --cached --quiet; then
             echo "No changes to commit"
           else

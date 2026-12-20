@@ -15,7 +15,8 @@ from xml.etree import ElementTree
 from profile_stats.github import GitHubClient
 from profile_stats.git_history import GitHistoryAnalyzer, count_added_lines
 from profile_stats.models import ProfileStats, Repository, calculate_age
-from profile_stats.render import ENGLISH, PORTUGUESE, render_profile
+from profile_stats.dossier import LANGUAGES, lab_report, static_tiles
+from profile_stats.render import render_profile
 from profile_stats.service import ProfileStatsService
 from profile_stats.settings import Settings
 
@@ -180,22 +181,55 @@ class ProfileStatsTests(unittest.TestCase):
         )
         self.assertEqual(len(root.findall(".//svg:animate", namespace)), 2)
 
-    def test_renderer_translates_the_card_into_portuguese(self) -> None:
+    def test_data_card_keeps_the_labels_the_portfolio_reads(self) -> None:
+        root = ElementTree.fromstring(render_profile(ProfileStats(26, 2, 12, 7, 70156), "joao"))
+        texts = [node.text for node in root.iter() if node.text]
+
+        for label in ("AGE", "REPOSITORIES", "COMMITS", "STARS", "LINES ADDED"):
+            self.assertIn(label, texts)
+        self.assertIn("70,156", texts)
+
+
+SVG = "{http://www.w3.org/2000/svg}"
+
+
+def svg_texts(markup: str) -> list[str]:
+    return [node.text for node in ElementTree.fromstring(markup).iter(f"{SVG}text") if node.text]
+
+
+class DossierTests(unittest.TestCase):
+    def test_lab_report_formats_numbers_for_each_language(self) -> None:
         stats = ProfileStats(26, 2, 12, 7, 70156)
-        english = ElementTree.fromstring(render_profile(stats, "joao", ENGLISH))
-        portuguese = ElementTree.fromstring(render_profile(stats, "joao", PORTUGUESE))
-        english_text = [node.text for node in english.iter() if node.text]
-        portuguese_text = [node.text for node in portuguese.iter() if node.text]
 
-        self.assertIn("LINES ADDED", english_text)
-        self.assertIn("70,156", english_text)
-        self.assertIn("LINHAS ADICIONADAS", portuguese_text)
-        self.assertIn("70.156", portuguese_text)
-        self.assertIn("&gt; engenheiro de dados", render_profile(stats, "joao", PORTUGUESE))
-        self.assertEqual(portuguese.attrib["{http://www.w3.org/XML/1998/namespace}lang"], "pt-BR")
-        # Same layout: only the words change.
-        self.assertEqual(len(list(english.iter())), len(list(portuguese.iter())))
+        english = svg_texts(lab_report(stats, "joao", "en"))
+        portuguese = svg_texts(lab_report(stats, "joao", "pt-BR"))
 
+        self.assertIn("70,156", english)
+        self.assertIn("Lines added", english)
+        self.assertIn("70.156", portuguese)
+        self.assertIn("Linhas adicionadas", portuguese)
+        self.assertIn("github.com/joao", english)
+
+    def test_lab_report_shows_a_dash_for_missing_statistics(self) -> None:
+        texts = svg_texts(lab_report(ProfileStats(None, None, None, None, None), "joao", "en"))
+
+        self.assertEqual(texts.count("-"), 5)
+
+    def test_tiles_are_self_contained_svgs_in_both_languages(self) -> None:
+        names = None
+        for lang in LANGUAGES:
+            tiles = static_tiles(lang)
+            names = names or set(tiles)
+            self.assertEqual(set(tiles), names, "both languages need the same tiles")
+            for name, markup in tiles.items():
+                with self.subTest(lang=lang, tile=name):
+                    root = ElementTree.fromstring(markup)
+                    self.assertEqual(root.attrib["{http://www.w3.org/XML/1998/namespace}lang"], lang)
+                    self.assertTrue(root.findtext(f"{SVG}title"))
+                    self.assertIn("data:font/woff2;base64,", markup)
+                    # <img> loads nothing else, so no external references.
+                    self.assertNotRegex(markup, r'(href|src)="https?:')
+                    self.assertNotIn("url(http", markup)
 
 if __name__ == "__main__":
     unittest.main()
