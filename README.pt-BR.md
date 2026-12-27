@@ -1,9 +1,9 @@
 <p align="right"><a href="https://github.com/joaoramos-dev">English</a> | <b>Português</b></p>
 
-<a href="https://joaoramos-dev.vercel.app/"><img src="assets/dossier/pt-BR/hero.svg" width="828" alt="João Pedro da Cunha Ramos, engenheiro de software na Alterdata. Ficha do caso presa num quadro de cortiça."></a>
+<a href="https://joaoramos.is-a.dev/"><img src="assets/dossier/pt-BR/hero.svg" width="828" alt="João Pedro da Cunha Ramos, engenheiro de software na Alterdata. Ficha do caso presa num quadro de cortiça."></a>
 
 <p>
-<a href="https://joaoramos-dev.vercel.app/"><img src="assets/dossier/pt-BR/link-portfolio.svg" width="273" alt="Portfólio: joaoramos-dev.vercel.app"></a>
+<a href="https://joaoramos.is-a.dev/"><img src="assets/dossier/pt-BR/link-portfolio.svg" width="273" alt="Portfólio: joaoramos.is-a.dev"></a>
 <a href="https://linkedin.com/in/joaoramos-dev"><img src="assets/dossier/pt-BR/link-linkedin.svg" width="273" alt="LinkedIn: in/joaoramos-dev"></a>
 <a href="mailto:j.cunharamos@gmail.com"><img src="assets/dossier/pt-BR/link-email.svg" width="273" alt="E-mail: j.cunharamos@gmail.com"></a>
 </p>
@@ -20,7 +20,7 @@ Engenheiro de software na **Alterdata** desde maio de 2025. Antes disso, migrei 
 
 ## <img src="assets/dossier/pt-BR/label-exhibit.svg" height="40" alt="Prova A">
 
-<a href="https://joaoramos-dev.vercel.app/"><img src="assets/dossier/pt-BR/exhibit-portfolio.svg" width="828" alt="Prova A: Portfólio 3D, minha mesa em 3D com um terminal que funciona e um quadro de detetive."></a>
+<a href="https://joaoramos.is-a.dev/"><img src="assets/dossier/pt-BR/exhibit-portfolio.svg" width="828" alt="Prova A: Portfólio 3D, minha mesa em 3D com um terminal que funciona e um quadro de detetive."></a>
 
 ## <img src="assets/dossier/pt-BR/label-sheets.svg" height="40" alt="Fichas técnicas">
 
@@ -33,4 +33,4 @@ Engenheiro de software na **Alterdata** desde maio de 2025. Antes disso, migrei 
 
 ## <img src="assets/dossier/pt-BR/label-next.svg" height="40" alt="Próximo passo">
 
-Contratando para backend, dados ou IA? Me escreva no [LinkedIn](https://linkedin.com/in/joaoramos-dev) ou por [e-mail](mailto:j.cunharamos@gmail.com), ou dê uma volta pela [sala 3D](https://joaoramos-dev.vercel.app/).
+Contratando para backend, dados ou IA? Me escreva no [LinkedIn](https://linkedin.com/in/joaoramos-dev) ou por [e-mail](mailto:j.cunharamos@gmail.com), ou dê uma volta pela [sala 3D](https://joaoramos.is-a.dev/).
