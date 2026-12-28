@@ -33,7 +33,7 @@ COPY = {
         "motive": "MOTIVE",
         "motive_rows": (("2022", "first database"), ("2023", "data migration"),
                         ("2025", "software engineer")),
-        "links": (("portfolio", "Portfolio", "joaoramos-dev.vercel.app", "globe"),
+        "links": (("portfolio", "Portfolio", "joaoramos.is-a.dev", "globe"),
                   ("linkedin", "LinkedIn", "in/joaoramos-dev", "in"),
                   ("email", "Email", "j.cunharamos@gmail.com", "mail")),
         "labels": {"case": "The case", "evidence": "Evidence", "exhibit": "Exhibit A",
@@ -105,7 +105,7 @@ COPY = {
         "motive": "MOTIVO",
         "motive_rows": (("2022", "primeiro banco"), ("2023", "migrando dados"),
                         ("2025", "eng. de software")),
-        "links": (("portfolio", "Portfólio", "joaoramos-dev.vercel.app", "globe"),
+        "links": (("portfolio", "Portfólio", "joaoramos.is-a.dev", "globe"),
                   ("linkedin", "LinkedIn", "in/joaoramos-dev", "in"),
                   ("email", "E-mail", "j.cunharamos@gmail.com", "mail")),
         "labels": {"case": "O caso", "evidence": "Evidências", "exhibit": "Prova A",
@@ -314,7 +314,7 @@ def exhibit(lang: str) -> str:
             '<rect x="28" y="22" width="300" height="290" fill="#e2dccf" filter="url(#pgrain)"/>'
             '<image x="40" y="34" width="276" height="245" preserveAspectRatio="xMidYMid slice" '
             f'href="data:image/jpeg;base64,{photo}"/>')
-    svg.text(44, 300, "joaoramos-dev.vercel.app", font="mono", size=11, fill=MUTED)
+    svg.text(44, 300, "joaoramos.is-a.dev", font="mono", size=11, fill=MUTED)
     svg.add("</g>")
     pin(svg, 176, 28)
     svg.add('<g transform="rotate(-14 270 286)"><path d="M232 272 h86 v30 h-86 l-10 -15 Z" '
